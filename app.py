@@ -1,0 +1,231 @@
+import json
+import os
+import random
+from werkzeug.utils import secure_filename
+from flask import Flask, render_template, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+
+# -----------------------------
+# CONFIG
+# -----------------------------
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "admin123"
+
+app = Flask(__name__)
+app.secret_key = "supersecretkey"
+
+UPLOAD_FOLDER = "static/uploads"
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = "postgresql://postgres:ZllJftXYBOwmnRfFmzWbaFHLvzMikfbD@postgres.railway.internal:5432/railway"
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db = SQLAlchemy(app)
+
+# -----------------------------
+# DATABASE MODELS
+# -----------------------------
+class Question(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    text = db.Column(db.String(200), nullable=False)
+    qtype = db.Column(db.String(20), nullable=False, default="mcq")
+    option_a = db.Column(db.String(200))
+    option_b = db.Column(db.String(200))
+    option_c = db.Column(db.String(200))
+    option_d = db.Column(db.String(200))
+    correct = db.Column(db.String(200), nullable=False)
+    marks = db.Column(db.Integer, nullable=False, default=1)
+    image = db.Column(db.String(300), nullable=True)
+
+class Submission(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student = db.Column(db.String(100), nullable=False)
+    answers = db.Column(db.Text, nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    auto_submitted = db.Column(db.Boolean, default=False)
+
+class ExamSetting(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    key = db.Column(db.String(50), unique=True)
+    value = db.Column(db.String(100))
+
+
+# -----------------------------
+# ROUTES
+# -----------------------------
+@app.route('/')
+def home():
+    return render_template("home.html")
+
+@app.route('/login', methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        student_name = request.form.get("student")
+        if student_name:
+            return redirect(url_for("exam", student=student_name))
+    return render_template("login.html")
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
+    # Get current duration
+    duration_setting = ExamSetting.query.filter_by(key="duration").first()
+    exam_duration = int(duration_setting.value) if duration_setting else 25
+
+    # Admin login
+    if request.method == "POST" and "username" in request.form:
+        username = request.form.get("username")
+        password = request.form.get("password")
+        if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
+            return render_template("admin_login.html", error="Invalid credentials")
+        questions = Question.query.all()
+        return render_template("admin.html", questions=questions, exam_duration=exam_duration)
+    
+    # Save exam duration
+    if request.method == "POST" and "exam_duration" in request.form:
+        duration = int(request.form.get("exam_duration", 25))
+        if not duration_setting:
+            duration_setting = ExamSetting(key="duration", value=str(duration))
+            db.session.add(duration_setting)
+        else:
+            duration_setting.value = str(duration)
+        db.session.commit()
+        return redirect(url_for("admin"))
+
+    if request.method == "POST" and "question" in request.form:
+        q_text = request.form.get("question")
+        q_type = request.form.get("qtype")
+        option_a = request.form.get("option_a") if q_type == "mcq" else None
+        option_b = request.form.get("option_b") if q_type == "mcq" else None
+        option_c = request.form.get("option_c") if q_type == "mcq" else None
+        option_d = request.form.get("option_d") if q_type == "mcq" else None
+        correct = request.form.get("correct")
+        marks = request.form.get("marks")
+        try:
+            marks = int(marks)
+        except (ValueError, TypeError):
+            marks = 1
+
+        image_file = request.files.get("image")
+        image_filename = None
+        if image_file and image_file.filename != "":
+            filename = secure_filename(image_file.filename)
+            image_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+            image_file.save(image_path)
+            image_filename = filename
+
+        question = Question(
+            text=q_text,
+            qtype=q_type,
+            option_a=option_a,
+            option_b=option_b,
+            option_c=option_c,
+            option_d=option_d,
+            correct=correct,
+            marks=marks,
+            image=image_filename
+        )
+        db.session.add(question)
+        db.session.commit()
+        return redirect(url_for("admin"))
+
+    return render_template("admin_login.html")
+
+@app.route("/exam/<student>", methods=["GET", "POST"])
+def exam(student):
+    existing = Submission.query.filter_by(student=student).first()
+    if existing:
+        return f"<h3>{student}, you have already submitted the exam. Your Score: {existing.score}</h3>"
+
+    questions = Question.query.all()
+    random.shuffle(questions)  # Shuffle per student
+
+        # Get exam duration from database
+    duration_setting = ExamSetting.query.filter_by(key="duration").first()
+    exam_duration = int(duration_setting.value) if duration_setting else 25  # default 25 min
+
+    if request.method == "POST":
+        answers_dict = request.form.to_dict()
+        warning_submit = answers_dict.pop("warning_submit", None)
+        score = 0
+        total_marks = sum(q.marks for q in questions)
+        breakdown = []
+
+        for q in questions:
+            chosen = answers_dict.get(f"q{q.id}")
+            if q.qtype == "mcq":
+                marks_awarded = q.marks if chosen == q.correct else 0
+            else:
+                marks_awarded = q.marks if chosen and chosen.strip().lower() == q.correct.strip().lower() else 0
+            score += marks_awarded
+            breakdown.append({
+                "question_id": q.id,
+                "chosen": chosen,
+                "correct": q.correct,
+                "marks_awarded": marks_awarded,
+                "marks_total": q.marks
+            })
+
+        submission = Submission(
+            student=student,
+            answers=json.dumps(answers_dict),
+            score=score,
+            auto_submitted=bool(warning_submit)
+        )
+        db.session.add(submission)
+        db.session.commit()
+
+        return render_template(
+            "result.html",
+            student=student,
+            score=score,
+            total_marks=total_marks,
+            breakdown=breakdown,
+            warning_submit=bool(warning_submit)
+        )
+
+    return render_template("exam.html", questions=questions, student=student, exam_duration=exam_duration)
+
+@app.route("/submissions", methods=["GET", "POST"])
+def submissions_page():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
+            return render_template("submission_login.html", error="Invalid credentials")
+    else:
+        return render_template("submission_login.html")
+
+    all_subs = Submission.query.all()
+    questions = Question.query.all()
+    decoded_subs = []
+
+    for sub in all_subs:
+        answers_dict = json.loads(sub.answers)
+        breakdown = []
+        for q in questions:
+            chosen = answers_dict.get(f"q{q.id}")
+            marks_awarded = q.marks if chosen == q.correct else 0
+            breakdown.append({
+                "question_id": q.id,
+                "chosen": chosen,
+                "correct": q.correct,
+                "marks_awarded": marks_awarded,
+                "marks_total": q.marks
+            })
+        decoded_subs.append({
+            "id": sub.id,
+            "student": sub.student,
+            "score": sub.score,
+            "auto_submitted": sub.auto_submitted,
+            "breakdown": breakdown
+        })
+
+    return render_template("submissions.html", submissions=decoded_subs)
+
+# -----------------------------
+# MAIN
+# -----------------------------
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+    app.run(host="0.0.0.0", port=5000, debug=True)

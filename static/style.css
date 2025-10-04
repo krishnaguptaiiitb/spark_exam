@@ -1,0 +1,160 @@
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+/* General page style */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f6f9;
+    color: #333;
+    margin: 0;
+    padding-top: 0px; /* space for header so content/ribbon is not hidden */
+}
+
+
+
+header nav {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    position: sticky;
+    top: 60px; /* below header */
+    z-index: 15;
+    background: #34495e;
+    padding: 10px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 0 0 12px 12px;
+}
+
+/* Header */
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+header .logo img {
+    height: 40px;      /* responsive smaller logo */
+    width: auto;
+    max-width: 80px;
+}
+
+header h1 {
+    font-size: 22px;
+    margin: 0;
+}
+
+header h3 {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 0;
+    opacity: 0.8;
+}
+
+@media (max-width: 600px) {
+    header .logo img {
+        height: 30px;   /* smaller on mobile */
+        margin-right: 8px;
+    }
+    header h1 {
+        font-size: 18px;
+    }
+    header h3 {
+        font-size: 12px;
+    }
+}
+
+/* Header links */
+header a {
+    color: #ecf0f1;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+header a:hover {
+    color: #f39c12;
+}
+
+/* Container */
+.container {
+    width: 80%;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Forms */
+form input, form select, form button {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+form input:focus {
+    border-color: #3498db;
+}
+
+/* Buttons */
+button {
+    background: #3498db;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.3s ease, transform 0.1s ease;
+}
+
+button:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+}
+
+table th {
+    background: #3498db;
+    color: white;
+}

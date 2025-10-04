@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>All Submissions</h2>
+{% for sub in submissions %}
+<div style="border:1px solid #ccc; padding:10px; margin-bottom:15px; border-radius:8px;">
+    <h3>Student: {{ sub.student }} | Total Score: {{ sub.score }}</h3>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Question</th>
+            <th>Chosen Answer</th>
+            <th>Correct Answer</th>
+            <th>Marks Awarded</th>
+            <th>Total Marks</th>
+        </tr>
+        {% for row in sub.breakdown %}
+        <tr>
+            <td>{{ row.question_id }}</td>
+            <td>{{ row.chosen if row.chosen else "Not Answered" }}</td>
+            <td>{{ row.correct }}</td>
+            <td>{{ row.marks_awarded }}</td>
+            <td>{{ row.marks_total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+{% endblock %}

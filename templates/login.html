@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:400px; margin:50px auto; text-align:center;">
+    <h2 style="margin-bottom:20px;">🔒 Student Login</h2>
+    <form method="post" style="text-align:left;">
+        <label for="student">Enter Your Scholar Number</label>
+        <input type="text" id="student" name="student" placeholder="All Letters Occuring must be in Uppercase" required>
+        <button type="submit" style="margin-top:15px;">Start Exam</button>
+    </form>
+</div>
+{% endblock %}

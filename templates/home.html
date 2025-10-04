@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* Welcome Page Styles */
+.welcome-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    background: linear-gradient(135deg, #2c3e50, #3498db);
+    color: #fff;
+    text-align: center;
+    padding: 50px 20px;
+    overflow: hidden;
+}
+
+.welcome-card {
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    max-width: 700px;
+    z-index: 2;
+    animation: fadeInUp 1s ease forwards;
+}
+
+h1 {
+    font-size: 48px;
+    margin-bottom: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    animation: fadeIn 1s ease forwards;
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 400;
+    margin-bottom: 25px;
+    opacity: 0.9;
+    animation: fadeIn 1.2s ease forwards;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 35px;
+    animation: fadeIn 1.4s ease forwards;
+}
+
+.start-btn {
+    padding: 15px 35px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    background: #f39c12;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: fadeIn 1.6s ease forwards;
+}
+
+.start-btn:hover {
+    background: #e67e22;
+    transform: translateY(-3px);
+}
+
+/* Floating icons in background */
+.floating-icon {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    opacity: 0.15;
+    animation: floatAnim 12s linear infinite;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.floating-icon:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; background-image: url('{{ url_for("static", filename="images/robot.png") }}'); }
+.floating-icon:nth-child(2) { top: 30%; left: 80%; animation-delay: 3s; background-image: url('{{ url_for("static", filename="images/ai.png") }}'); }
+.floating-icon:nth-child(3) { top: 60%; left: 10%; animation-delay: 6s; background-image: url('{{ url_for("static", filename="images/circuit.png") }}'); }
+.floating-icon:nth-child(4) { top: 75%; left: 70%; animation-delay: 9s; background-image: url('{{ url_for("static", filename="images/vlsi.png") }}'); }
+
+@keyframes floatAnim {
+    0% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(15deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    0% {opacity:0; transform: translateY(50px);}
+    100% {opacity:1; transform: translateY(0);}
+}
+
+@keyframes fadeIn {
+    0% {opacity:0;}
+    100% {opacity:1;}
+}
+
+@media (max-width: 600px) {
+    h1 {font-size: 32px;}
+    h3 {font-size: 16px;}
+    .start-btn {font-size: 16px; padding: 12px 25px;}
+}
+</style>
+
+<div class="welcome-container">
+    <!-- Floating icons -->
+    <div class="floating-icon"></div>
+    <div class="floating-icon"></div>
+    <div class="floating-icon"></div>
+    <div class="floating-icon"></div>
+
+    <div class="welcome-card">
+        <h1>Welcome to SPARK Club</h1>
+        <h3>Students' Platform for AI, Robotics, Embedded Tech & VLSI</h3>
+        <p>
+            SPARK - <strong>Students' Platform for Advanced Robotics & Knowledge</strong><br>
+            <strong>Motto:</strong> "Where others advise, we work with you"
+        </p>
+        <a href="{{ url_for('login') }}">
+            <button class="start-btn">Start Exam</button>
+        </a>
+    </div>
+</div>
+{% endblock %}
