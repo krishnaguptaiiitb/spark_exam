@@ -240,6 +240,7 @@ def submissions_page():
 
     return render_template("submissions.html", submissions=decoded_subs)
 
+
 # -----------------------------------
 # MAIN ENTRY
 # -----------------------------------
