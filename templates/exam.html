@@ -129,5 +129,18 @@ document.onkeydown=function(e){
 };
 window.onblur=function(){ giveWarning(); };
 function giveWarning(){ warningCount++; if(warningCount>=2){ let hidden=document.createElement("input"); hidden.type="hidden"; hidden.name="warning_submit"; hidden.value="1"; document.getElementById("examForm").appendChild(hidden); document.getElementById("examForm").submit(); } }
+// Detect refresh (page reload)
+if (performance.getEntriesByType("navigation")[0].type === "reload") {
+    alert("😏 Oh wow, refreshing the exam page? Brilliant idea — too bad it’s over now!");
+    // Add hidden field for auto submission
+    let hidden = document.createElement("input");
+    hidden.type = "hidden";
+    hidden.name = "warning_submit";
+    hidden.value = "1";
+    document.getElementById("examForm").appendChild(hidden);
+    // Immediately submit
+    document.getElementById("examForm").submit();
+}
+
 </script>
 {% endblock %}
