@@ -1,21 +1,26 @@
-# Python
+# Python cache and compiled files
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.env
+
+# Virtual environments
 venv/
 env/
+
+# Environment variables
+.env
+
+# Flask instance folder (contains exam.db)
 instance/
-*.sqlite3
 
 # Flask uploads
 /static/uploads/*
 
-# VS Code / IDEs
+# IDE / Editor settings
 .vscode/
 .idea/
 
-# OS files
+# OS system files
 .DS_Store
 Thumbs.db

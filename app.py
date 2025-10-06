@@ -4,27 +4,37 @@ import random
 from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+from dotenv import load_dotenv
+load_dotenv()
 
-# -----------------------------
-# CONFIG
-# -----------------------------
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "admin123"
 
+# -----------------------------------
+# CONFIGURATION
+# -----------------------------------
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 app = Flask(__name__)
-app.secret_key = "supersecretkey"
+app.secret_key = os.getenv("SECRET_KEY", "supersecretkey")
 
 UPLOAD_FOLDER = "static/uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///exam.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# DATABASE CONFIG (Postgres from env or fallback to SQLite)
+db_url = os.getenv("DATABASE_URL")
+if db_url:
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///exam.db'
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///exam.db'
+
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
-# -----------------------------
+# -----------------------------------
 # DATABASE MODELS
-# -----------------------------
+# -----------------------------------
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text = db.Column(db.String(200), nullable=False)
@@ -49,15 +59,14 @@ class ExamSetting(db.Model):
     key = db.Column(db.String(50), unique=True)
     value = db.Column(db.String(100))
 
-
-# -----------------------------
+# -----------------------------------
 # ROUTES
-# -----------------------------
-@app.route('/')
+# -----------------------------------
+@app.route("/")
 def home():
     return render_template("home.html")
 
-@app.route('/login', methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         student_name = request.form.get("student")
@@ -65,7 +74,7 @@ def login():
             return redirect(url_for("exam", student=student_name))
     return render_template("login.html")
 
-@app.route('/exam_only', methods=["GET", "POST"])
+@app.route("/exam_only", methods=["GET", "POST"])
 def exam_only():
     if request.method == "POST":
         student_name = request.form.get("student")
@@ -73,10 +82,8 @@ def exam_only():
             return redirect(url_for("exam", student=student_name))
     return render_template("login_exam.html")
 
-
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
-    # Get current duration
     duration_setting = ExamSetting.query.filter_by(key="duration").first()
     exam_duration = int(duration_setting.value) if duration_setting else 25
 
@@ -88,7 +95,7 @@ def admin():
             return render_template("admin_login.html", error="Invalid credentials")
         questions = Question.query.all()
         return render_template("admin.html", questions=questions, exam_duration=exam_duration)
-    
+
     # Save exam duration
     if request.method == "POST" and "exam_duration" in request.form:
         duration = int(request.form.get("exam_duration", 25))
@@ -100,6 +107,7 @@ def admin():
         db.session.commit()
         return redirect(url_for("admin"))
 
+    # Add new question
     if request.method == "POST" and "question" in request.form:
         q_text = request.form.get("question")
         q_type = request.form.get("qtype")
@@ -108,7 +116,7 @@ def admin():
         option_c = request.form.get("option_c") if q_type == "mcq" else None
         option_d = request.form.get("option_d") if q_type == "mcq" else None
         correct = request.form.get("correct")
-        marks = request.form.get("marks")
+        marks = request.form.get("marks", 1)
         try:
             marks = int(marks)
         except (ValueError, TypeError):
@@ -146,11 +154,10 @@ def exam(student):
         return f"<h3>{student}, you have already submitted the exam. Your Score: {existing.score}</h3>"
 
     questions = Question.query.all()
-    random.shuffle(questions)  # Shuffle per student
+    random.shuffle(questions)
 
-        # Get exam duration from database
     duration_setting = ExamSetting.query.filter_by(key="duration").first()
-    exam_duration = int(duration_setting.value) if duration_setting else 25  # default 25 min
+    exam_duration = int(duration_setting.value) if duration_setting else 25
 
     if request.method == "POST":
         answers_dict = request.form.to_dict()
@@ -231,9 +238,9 @@ def submissions_page():
 
     return render_template("submissions.html", submissions=decoded_subs)
 
-# -----------------------------
-# MAIN
-# -----------------------------
+# -----------------------------------
+# MAIN ENTRY
+# -----------------------------------
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
