@@ -240,6 +240,21 @@ def submissions_page():
 
     return render_template("submissions.html", submissions=decoded_subs)
 
+@app.route("/reset_exam", methods=["POST"])
+def reset_exam():
+    username = request.form.get("username")
+    password = request.form.get("password")
+    if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
+        return "❌ Invalid credentials"
+
+    # Delete all questions and submissions
+    Submission.query.delete()
+    Question.query.delete()
+    db.session.commit()
+
+    return "✅ All questions and submissions deleted successfully."
+
+
 
 # -----------------------------------
 # MAIN ENTRY
