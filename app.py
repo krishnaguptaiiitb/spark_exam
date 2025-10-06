@@ -245,5 +245,9 @@ def submissions_page():
 # -----------------------------------
 if __name__ == "__main__":
     with app.app_context():
+        # ✅ TEMP: create tables in PostgreSQL
+        print("Creating all tables in the connected database...")
         db.create_all()
+        print("✅ Tables created successfully!")
+
     app.run(host="0.0.0.0", port=5000, debug=True)
