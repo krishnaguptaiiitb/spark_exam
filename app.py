@@ -18,7 +18,7 @@ UPLOAD_FOLDER = "static/uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = "postgresql://postgres:ZllJftXYBOwmnRfFmzWbaFHLvzMikfbD@postgres.railway.internal:5432/railway"
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///exam.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
@@ -64,6 +64,15 @@ def login():
         if student_name:
             return redirect(url_for("exam", student=student_name))
     return render_template("login.html")
+
+@app.route('/exam_only', methods=["GET", "POST"])
+def exam_only():
+    if request.method == "POST":
+        student_name = request.form.get("student")
+        if student_name:
+            return redirect(url_for("exam", student=student_name))
+    return render_template("login_exam.html")
+
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
