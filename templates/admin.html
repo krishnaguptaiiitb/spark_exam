@@ -6,6 +6,14 @@
     <input type="number" name="exam_duration" value="{{ exam_duration }}" min="1" required>
     <button type="submit">Save Duration</button>
 </form>
+<form method="post" action="/reset_exam" style="margin-top:20px;">
+  <h3>Reset Entire Exam Data</h3>
+  <input type="text" name="username" placeholder="Admin Username" required>
+  <input type="password" name="password" placeholder="Admin Password" required>
+  <button type="submit" style="background:red;color:white;padding:6px 12px;border:none;border-radius:5px;cursor:pointer;">
+    Delete All Questions & Submissions
+  </button>
+</form>
 <form method="post" enctype="multipart/form-data">
     <input type="text" name="question" placeholder="Enter question" required><br>
     <label>Question Type:</label>
