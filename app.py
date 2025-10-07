@@ -81,7 +81,7 @@ def login():
 def exam(student):
     existing = Submission.query.filter_by(student=student).first()
     if existing:
-        return f"<h3>{student}, you have already submitted the exam. Your Score: {existing.score}</h3>"
+        return f"<h3>{student}, you have already submitted the exam.</h3>"
 
     questions = Question.query.order_by(Question.id).all()
     random.shuffle(questions)
@@ -118,15 +118,6 @@ def exam(student):
         )
         db.session.add(submission)
         db.session.commit()
-
-        return render_template(
-            "result.html",
-            student=student,
-            score=score,
-            total_marks=total_marks,
-            breakdown=breakdown,
-            warning_submit=bool(warning_submit)
-        )
 
     return render_template("exam.html", questions=questions, student=student, exam_duration=exam_duration)
 
