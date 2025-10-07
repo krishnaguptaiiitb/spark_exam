@@ -289,40 +289,34 @@ def submission_login():
         username = request.form.get("username")
         password = request.form.get("password")
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
-            session["submission_admin"] = True
-            return redirect(url_for("submissions_page"))
+            submissions = Submission.query.all()
+            for sub in submissions:
+                answers = json.loads(sub.answers)
+                breakdown = []
+                for qid, chosen in answers.items():
+                    q = Question.query.get(int(qid.replace("q", ""))) if qid.startswith("q") else None
+                    if q:
+                        correct = q.correct
+                        marks_awarded = q.marks if (chosen and chosen.strip().lower() == correct.strip().lower()) else 0
+                        breakdown.append({
+                            "question_id": q.id,
+                            "chosen": chosen,
+                            "correct": correct,
+                            "marks_awarded": marks_awarded,
+                            "marks_total": q.marks
+                        })
+                sub.breakdown = breakdown
+
+            return render_template("submissions.html", submissions=submissions)
         else:
             return render_template("submission_login.html", error="Invalid credentials!")
     return render_template("submission_login.html")
 
 
-@app.route("/submissions", methods=["GET"])
+@app.route("/submissions")
 def submissions_page():
-    if "submission_admin" not in session:
-        return redirect(url_for("submission_login"))
-
-    submissions = Submission.query.all()
-    for sub in submissions:
-        answers = json.loads(sub.answers)
-        breakdown = []
-        for qid, chosen in answers.items():
-            q = Question.query.get(int(qid.replace("q", ""))) if qid.startswith("q") else None
-            if q:
-                correct = q.correct
-                marks_awarded = q.marks if (chosen and chosen.strip().lower() == correct.strip().lower()) else 0
-                breakdown.append({
-                    "question_id": q.id,
-                    "chosen": chosen,
-                    "correct": correct,
-                    "marks_awarded": marks_awarded,
-                    "marks_total": q.marks
-                })
-        sub.breakdown = breakdown
-
-    return render_template("submissions.html", submissions=submissions)
+    # Always show login page first (no session used)
     return render_template("submission_login.html")
-
-
 
 # -----------------------------------
 # MAIN ENTRY
