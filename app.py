@@ -320,8 +320,7 @@ def submissions_page():
         sub.breakdown = breakdown
 
     return render_template("submissions.html", submissions=submissions)
-
-return render_template("submission_login.html")
+    return render_template("submission_login.html")
 
 
 
