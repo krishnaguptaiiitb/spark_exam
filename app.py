@@ -328,6 +328,12 @@ def submission_logout():
     session.pop("submission_admin", None)
     return redirect(url_for("submission_login"))
 
+@app.route("/initdb")
+def initdb():
+    db.create_all()
+    return "✅ All database tables created successfully!"
+
+
 # -----------------------------------
 # MAIN ENTRY
 # -----------------------------------
