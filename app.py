@@ -83,7 +83,7 @@ def exam(student):
     if existing:
         return f"<h3>{student}, you have already submitted the exam. Your Score: {existing.score}</h3>"
 
-    questions = Question.query.all()
+    questions = Question.query.order_by(Question.id).all()
     random.shuffle(questions)
     duration_setting = ExamSetting.query.filter_by(key="duration").first()
     exam_duration = int(duration_setting.value) if duration_setting else 25
@@ -142,7 +142,8 @@ def admin():
         if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
             return render_template("admin_login.html", error="Invalid credentials")
         questions = Question.query.order_by(Question.id).all()
-        return render_template("admin.html", questions=questions, exam_duration=exam_duration)
+        submissions = Submission.query.order_by(Submission.id).all()
+        return render_template("admin.html", questions=questions, submissions=submissions, exam_duration=exam_duration)
 
     if request.method == "POST" and "exam_duration" in request.form:
         duration = int(request.form.get("exam_duration", 25))
@@ -200,21 +201,28 @@ def delete_submission(id):
     if s:
         db.session.delete(s)
         db.session.commit()
-    return redirect(url_for("submissions_page"))
+    return redirect(url_for("admin"))
 
-# RESET WHOLE EXAM
+# RESET WHOLE EXAM (and numbering)
 @app.route("/reset_exam", methods=["POST"])
 def reset_exam():
     username = request.form.get("username")
     password = request.form.get("password")
     if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
         return "❌ Invalid credentials"
+
     Submission.query.delete()
     Question.query.delete()
     db.session.commit()
-    # Reset sequence
-    db.session.execute("ALTER SEQUENCE question_id_seq RESTART WITH 1")
-    db.session.commit()
+
+    # Reset auto-increment sequence (PostgreSQL safe)
+    try:
+        db.session.execute(db.text("ALTER SEQUENCE question_id_seq RESTART WITH 1"))
+        db.session.execute(db.text("ALTER SEQUENCE submission_id_seq RESTART WITH 1"))
+        db.session.commit()
+    except Exception as e:
+        print("Sequence reset skipped (not PostgreSQL)", e)
+
     return "✅ All questions and submissions deleted successfully."
 
 # ---------------------- EXPORT TO PDF ----------------------
@@ -227,8 +235,7 @@ def export_questions_pdf():
 
     questions = Question.query.order_by(Question.id).all()
     for q in questions:
-        text = f"Q{q.id}: {q.text} ({q.marks} marks)"
-        p.drawString(50, y, text)
+        p.drawString(50, y, f"Q{q.id}: {q.text} ({q.marks} marks)")
         y -= 15
         if q.option_a: p.drawString(70, y, f"A: {q.option_a}"); y -= 12
         if q.option_b: p.drawString(70, y, f"B: {q.option_b}"); y -= 12
@@ -267,44 +274,6 @@ def export_submissions_pdf():
     p.save()
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="submissions.pdf", mimetype="application/pdf")
-
-# ---------------------- SUBMISSIONS ----------------------
-@app.route("/submissions", methods=["GET", "POST"])
-def submissions_page():
-    if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-        if username != ADMIN_USERNAME or password != ADMIN_PASSWORD:
-            return render_template("submission_login.html", error="Invalid credentials")
-    else:
-        return render_template("submission_login.html")
-
-    all_subs = Submission.query.order_by(Submission.id).all()
-    questions = Question.query.all()
-    decoded_subs = []
-
-    for sub in all_subs:
-        answers_dict = json.loads(sub.answers)
-        breakdown = []
-        for q in questions:
-            chosen = answers_dict.get(f"q{q.id}")
-            marks_awarded = q.marks if chosen == q.correct else 0
-            breakdown.append({
-                "question_id": q.id,
-                "chosen": chosen,
-                "correct": q.correct,
-                "marks_awarded": marks_awarded,
-                "marks_total": q.marks
-            })
-        decoded_subs.append({
-            "id": sub.id,
-            "student": sub.student,
-            "score": sub.score,
-            "auto_submitted": sub.auto_submitted,
-            "breakdown": breakdown
-        })
-
-    return render_template("submissions.html", submissions=decoded_subs)
 
 # -----------------------------------
 # MAIN ENTRY
