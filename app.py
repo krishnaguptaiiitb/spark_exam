@@ -2,7 +2,7 @@ import json
 import os
 import random
 from io import BytesIO
-from flask import Flask, render_template, request, redirect, url_for, send_file
+from flask import Flask, render_template, request, redirect, url_for, send_file, session
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.utils import secure_filename
 from reportlab.lib.pagesizes import letter
@@ -283,20 +283,30 @@ def export_submissions_pdf():
     return send_file(buffer, as_attachment=True, download_name="submissions.pdf", mimetype="application/pdf")
 
 
-@app.route("/submissions_login", methods=["GET", "POST"])
-def submissions_login():
+@app.route("/submission_login", methods=["GET", "POST"])
+def submission_login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            session["submission_admin"] = True
             return redirect(url_for("submissions_page"))
         else:
-            return render_template("submission_login.html", error="Invalid credentials")
+            return render_template("submission_login.html", error="Invalid credentials!")
     return render_template("submission_login.html")
+
+
+@app.route("/submission_logout")
+def submission_logout():
+    session.pop("submission_admin", None)
+    return redirect(url_for("submission_login"))
 
 
 @app.route("/submissions")
 def submissions_page():
+    if "submission_admin" not in session:
+        return redirect(url_for("submission_login"))
+
     submissions = Submission.query.all()
     for sub in submissions:
         answers = json.loads(sub.answers)
