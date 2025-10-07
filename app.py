@@ -283,13 +283,16 @@ def export_submissions_pdf():
     return send_file(buffer, as_attachment=True, download_name="submissions.pdf", mimetype="application/pdf")
 
 
+# ---------------------- SUBMISSION LOGIN + VIEW ----------------------
+
 @app.route("/submission_login", methods=["GET", "POST"])
 def submission_login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
-            # ✅ Redirect to /submissions after login
+            # ✅ store session (like admin)
+            session["submission_admin"] = True
             return redirect(url_for("submissions_page"))
         else:
             return render_template("submission_login.html", error="Invalid credentials!")
@@ -298,9 +301,9 @@ def submission_login():
 
 @app.route("/submissions", methods=["GET"])
 def submissions_page():
-    # ✅ Always ask for login first
-    username = request.args.get("username")
-    password = request.args.get("password")
+    # ✅ Require login every time (same as admin)
+    if "submission_admin" not in session:
+        return redirect(url_for("submission_login"))
 
     submissions = Submission.query.all()
     for sub in submissions:
@@ -320,7 +323,16 @@ def submissions_page():
                 })
         sub.breakdown = breakdown
 
-    return render_template("submissions.html", submissions=submissions)
+    # ✅ After rendering, clear login (so next visit asks again)
+    response = render_template("submissions.html", submissions=submissions)
+    session.pop("submission_admin", None)
+    return response
+
+
+@app.route("/submission_logout")
+def submission_logout():
+    session.pop("submission_admin", None)
+    return redirect(url_for("submission_login"))
 
 # -----------------------------------
 # MAIN ENTRY
