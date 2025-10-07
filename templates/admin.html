@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Admin Panel</h2>
+
 <h3>Set Exam Duration (minutes)</h3>
 <form method="post">
-    <input type="number" name="exam_duration" value="{{ exam_duration }}" min="1" required>
-    <button type="submit">Save Duration</button>
+  <input type="number" name="exam_duration" value="{{ exam_duration }}" min="1" required>
+  <button type="submit">Save Duration</button>
 </form>
+
 <form method="post" action="/reset_exam" style="margin-top:20px;">
   <h3>Reset Entire Exam Data</h3>
   <input type="text" name="username" placeholder="Admin Username" required>
@@ -14,47 +16,67 @@
     Delete All Questions & Submissions
   </button>
 </form>
-<form method="post" enctype="multipart/form-data">
-    <input type="text" name="question" placeholder="Enter question" required><br>
-    <label>Question Type:</label>
-    <select name="qtype" id="qtype-select">
-        <option value="mcq">MCQ</option>
-        <option value="short">Short / Integer</option>
-    </select><br>
-    <div id="mcq-options">
-        <input type="text" name="option_a" placeholder="Option A"><br>
-        <input type="text" name="option_b" placeholder="Option B"><br>
-        <input type="text" name="option_c" placeholder="Option C"><br>
-        <input type="text" name="option_d" placeholder="Option D"><br>
-    </div>
-    <input type="text" name="correct" placeholder="Correct (A/B/C/D or answer)" required><br>
-    <input type="number" name="marks" placeholder="Marks" required><br>
-    <input type="file" name="image"><br>
-    <button type="submit">Add Question</button>
+
+<form method="post" enctype="multipart/form-data" style="margin-top:20px;">
+  <h3>Add Question</h3>
+  <input type="text" name="question" placeholder="Enter question" required><br>
+  <label>Question Type:</label>
+  <select name="qtype" id="qtype-select">
+    <option value="mcq">MCQ</option>
+    <option value="short">Short / Integer</option>
+  </select><br>
+  <div id="mcq-options">
+    <input type="text" name="option_a" placeholder="Option A"><br>
+    <input type="text" name="option_b" placeholder="Option B"><br>
+    <input type="text" name="option_c" placeholder="Option C"><br>
+    <input type="text" name="option_d" placeholder="Option D"><br>
+  </div>
+  <input type="text" name="correct" placeholder="Correct (A/B/C/D or answer)" required><br>
+  <input type="number" name="marks" placeholder="Marks" required><br>
+  <input type="file" name="image"><br>
+  <button type="submit">Add Question</button>
 </form>
 
 <script>
-let qtypeSel = document.getElementById("qtype-select");
-let mcqDiv = document.getElementById("mcq-options");
-qtypeSel.addEventListener("change", function(){
-    mcqDiv.style.display = (qtypeSel.value === "mcq") ? "block" : "none";
+let qtypeSel=document.getElementById("qtype-select");
+let mcqDiv=document.getElementById("mcq-options");
+qtypeSel.addEventListener("change",function(){
+  mcqDiv.style.display=(qtypeSel.value==="mcq")?"block":"none";
 });
 </script>
 
 <hr>
 <h3>All Questions</h3>
+<a href="/export_questions_pdf" target="_blank" style="color:white;background:green;padding:6px 12px;border-radius:5px;">Export Questions to PDF</a>
 <ul>
 {% for q in questions %}
-    <li>
-        Q{{ q.id }}: {{ q.text }} ({{ q.marks }} marks)  
-        <ul>
-            <li>A: {{ q.option_a }}</li>
-            <li>B: {{ q.option_b }}</li>
-            <li>C: {{ q.option_c }}</li>
-            <li>D: {{ q.option_d }}</li>
-            <li>Correct: {{ q.correct }}</li>
-        </ul>
-    </li>
+  <li>
+    Q{{ q.id }}: {{ q.text }} ({{ q.marks }} marks)
+    <form method="post" action="/delete_question/{{ q.id }}" style="display:inline;">
+      <button type="submit" style="background:red;color:white;padding:2px 6px;border:none;border-radius:4px;">Delete</button>
+    </form>
+    <ul>
+      <li>A: {{ q.option_a }}</li>
+      <li>B: {{ q.option_b }}</li>
+      <li>C: {{ q.option_c }}</li>
+      <li>D: {{ q.option_d }}</li>
+      <li>Correct: {{ q.correct }}</li>
+    </ul>
+  </li>
+{% endfor %}
+</ul>
+
+<hr>
+<h3>All Submissions</h3>
+<a href="/export_submissions_pdf" target="_blank" style="color:white;background:green;padding:6px 12px;border-radius:5px;">Export Submissions to PDF</a>
+<ul>
+{% for s in submissions %}
+  <li>
+    {{ s.student }} — {{ s.score }} marks
+    <form method="post" action="/delete_submission/{{ s.id }}" style="display:inline;">
+      <button type="submit" style="background:red;color:white;padding:2px 6px;border:none;border-radius:4px;">Delete</button>
+    </form>
+  </li>
 {% endfor %}
 </ul>
 {% endblock %}
