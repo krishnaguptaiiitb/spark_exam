@@ -296,13 +296,7 @@ def submission_login():
     return render_template("submission_login.html")
 
 
-@app.route("/submission_logout")
-def submission_logout():
-    session.pop("submission_admin", None)
-    return redirect(url_for("submission_login"))
-
-
-@app.route("/submissions")
+@app.route("/submissions", methods=["GET"])
 def submissions_page():
     if "submission_admin" not in session:
         return redirect(url_for("submission_login"))
@@ -324,6 +318,7 @@ def submissions_page():
                     "marks_total": q.marks
                 })
         sub.breakdown = breakdown
+
     return render_template("submissions.html", submissions=submissions)
 
 
