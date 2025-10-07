@@ -328,6 +328,16 @@ def submission_logout():
     session.pop("submission_admin", None)
     return redirect(url_for("submission_login"))
 
+@app.route("/ping_db")
+def ping_db():
+    try:
+        db.session.execute(db.text("SELECT 1"))
+        db.session.commit()
+        return "✅ DB awake", 200
+    except Exception as e:
+        return f"❌ DB error: {e}", 500
+
+
 
 
 
