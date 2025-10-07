@@ -263,10 +263,17 @@ def export_submissions_pdf():
         p.drawString(50, y, f"Student: {sub.student}, Score: {sub.score}")
         y -= 15
         answers = json.loads(sub.answers)
-        for key, val in answers.items():
-            p.drawString(70, y, f"{key}: {val}")
-            y -= 12
-        y -= 15
+        for qid, chosen in answers.items():
+            q = Question.query.get(int(qid.replace("q", ""))) if qid.startswith("q") else None
+            if q:
+                correct = q.correct
+                awarded = q.marks if (chosen and chosen.strip().lower() == correct.strip().lower()) else 0
+                p.drawString(70, y, f"Q{q.id}: chosen={chosen or 'Not Answered'}, correct={correct}, marks={awarded}/{q.marks}")
+                y -= 12
+                if y < 100:
+                    p.showPage()
+                    y = height - 50
+        y -= 20
         if y < 100:
             p.showPage()
             y = height - 50
@@ -275,10 +282,40 @@ def export_submissions_pdf():
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="submissions.pdf", mimetype="application/pdf")
 
-@app.route('/submissions')
+
+@app.route("/submissions_login", methods=["GET", "POST"])
+def submissions_login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            return redirect(url_for("submissions_page"))
+        else:
+            return render_template("submission_login.html", error="Invalid credentials")
+    return render_template("submission_login.html")
+
+
+@app.route("/submissions")
 def submissions_page():
     submissions = Submission.query.all()
-    return render_template('submissions.html', submissions=submissions)
+    for sub in submissions:
+        answers = json.loads(sub.answers)
+        breakdown = []
+        for qid, chosen in answers.items():
+            q = Question.query.get(int(qid.replace("q", ""))) if qid.startswith("q") else None
+            if q:
+                correct = q.correct
+                marks_awarded = q.marks if (chosen and chosen.strip().lower() == correct.strip().lower()) else 0
+                breakdown.append({
+                    "question_id": q.id,
+                    "chosen": chosen,
+                    "correct": correct,
+                    "marks_awarded": marks_awarded,
+                    "marks_total": q.marks
+                })
+        sub.breakdown = breakdown
+    return render_template("submissions.html", submissions=submissions)
+
 
 
 # -----------------------------------
