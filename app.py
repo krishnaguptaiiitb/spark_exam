@@ -40,7 +40,7 @@ db = SQLAlchemy(app)
 # -----------------------------------
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    text = db.Column(db.String(200), nullable=False)
+    text = db.Column(db.Text, nullable=False)  # ✅ changed here
     qtype = db.Column(db.String(20), nullable=False, default="mcq")
     option_a = db.Column(db.String(200))
     option_b = db.Column(db.String(200))
@@ -49,6 +49,7 @@ class Question(db.Model):
     correct = db.Column(db.String(200), nullable=False)
     marks = db.Column(db.Integer, nullable=False, default=1)
     image = db.Column(db.String(300), nullable=True)
+
 
 class Submission(db.Model):
     id = db.Column(db.Integer, primary_key=True)
