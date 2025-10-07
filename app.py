@@ -119,6 +119,8 @@ def exam(student):
         db.session.add(submission)
         db.session.commit()
 
+        return render_template("submitted.html", student=student)
+
     return render_template("exam.html", questions=questions, student=student, exam_duration=exam_duration)
 
 # ---------------------- ADMIN PANEL ----------------------
