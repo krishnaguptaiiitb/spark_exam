@@ -321,6 +321,8 @@ def submissions_page():
 
     return render_template("submissions.html", submissions=submissions)
 
+return render_template("submission_login.html")
+
 
 
 # -----------------------------------
