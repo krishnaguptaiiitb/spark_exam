@@ -275,6 +275,12 @@ def export_submissions_pdf():
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="submissions.pdf", mimetype="application/pdf")
 
+@app.route('/submissions')
+def submissions_page():
+    submissions = Submission.query.all()
+    return render_template('submissions.html', submissions=submissions)
+
+
 # -----------------------------------
 # MAIN ENTRY
 # -----------------------------------
