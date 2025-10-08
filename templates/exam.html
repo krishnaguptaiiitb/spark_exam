@@ -9,10 +9,56 @@
 .option-box { padding:12px; border:1px solid #ddd; border-radius:6px; background:#fff; cursor:pointer; transition:all 0.2s; font-size:15px; }
 .option-box:hover { background:#f1f1f1; }
 .option-box.selected { background:#3498db; color:#fff; border-color:#2980b9; }
-.navigator { flex:1; min-width:120px; border-left:2px solid #ccc; padding-left:15px; }
-.navigator h3 { margin-top:0; color:#2c3e50; }
-.navigator li { text-align:center; padding:8px; border-radius:5px; margin-bottom:5px; cursor:pointer; background:#f8d7da; transition:background 0.2s; }
-.navigator li.answered { background:#d4edda !important; }
+.navigator {
+    flex: 1;
+    min-width: 120px;
+    border-left: 2px solid #ccc;
+    padding-left: 15px;
+    display: flex;
+    flex-direction: column;
+    height: 80vh;           /* ✅ fixed height */
+    overflow: hidden;       /* ✅ hide extra content */
+}
+
+.navigator h3 {
+    margin-top: 0;
+    color: #2c3e50;
+    text-align: center;
+}
+
+#navList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;       /* ✅ enable scrolling */
+    flex-grow: 1;           /* ✅ fill space below heading */
+    scrollbar-width: thin;  /* Firefox scrollbar style */
+    scrollbar-color: #888 #f1f1f1;
+}
+
+#navList::-webkit-scrollbar {
+    width: 6px;
+}
+
+#navList::-webkit-scrollbar-thumb {
+    background-color: #aaa;
+    border-radius: 10px;
+}
+
+.navigator li {
+    text-align: center;
+    padding: 8px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    background: #f8d7da;
+    transition: background 0.2s;
+}
+
+.navigator li.answered {
+    background: #d4edda !important;
+}
+
 .nav-controls { display:flex; justify-content:space-between; margin-top:20px; }
 .nav-controls button { padding:8px 15px; border:none; border-radius:6px; cursor:pointer; background:#3498db; color:#fff; font-size:14px; transition:background 0.3s, transform 0.1s; }
 .nav-controls button:hover { background:#2980b9; }
